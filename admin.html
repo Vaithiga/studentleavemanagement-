@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Dashboard - CSE</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<script>
+  // 🔐 Protect Admin Page
+  if (localStorage.getItem("adminLoggedIn") !== "true") {
+    window.location.href = "admin-login.html";
+  }
+</script>
+
+<div class="card" style="width: 90%; max-width: 1000px;">
+
+  <h1>Admin Dashboard - CSE</h1>
+
+  <!-- Category Filter -->
+  <select id="category" onchange="loadRequests()">
+    <option value="1st Year">1st Year</option>
+    <option value="2nd Year">2nd Year</option>
+    <option value="3rd Year">3rd Year</option>
+    <option value="4th Year">4th Year</option>
+  </select>
+
+  <br><br>
+
+  <!-- Leave Request Table -->
+  <table border="1" id="table" style="width:100%; border-collapse: collapse;">
+  </table>
+
+  <br>
+  <button onclick="logout()">Logout</button>
+
+</div>
+
+<script>
+
+function loadRequests() {
+  const category = document.getElementById("category").value;
+
+  fetch(`/leave-requests/${category}`)
+    .then(res => res.json())
+    .then(data => {
+
+      let table = `
+        <tr>
+          <th>Name</th>
+          <th>Register No</th>
+          <th>Date</th>
+          <th>Reason</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      `;
+
+      if (data.length === 0) {
+        table += `<tr><td colspan="6">No Leave Requests Found</td></tr>`;
+      }
+
+      data.forEach(row => {
+        table += `
+          <tr>
+            <td>${row.student_name}</td>
+            <td>${row.register_number}</td>
+            <td>${row.leave_date}</td>
+            <td>${row.reason}</td>
+            <td>${row.status}</td>
+            <td>
+              <button onclick="updateStatus(${row.id}, 'Approved')">Approve</button>
+              <button onclick="updateStatus(${row.id}, 'Rejected')">Reject</button>
+            </td>
+          </tr>
+        `;
+      });
+
+      document.getElementById("table").innerHTML = table;
+    })
+    .catch(err => {
+      console.error("Error loading requests:", err);
+    });
+}
+
+function updateStatus(id, status) {
+  fetch(`/update-status/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status })
+  })
+  .then(res => res.text())
+  .then(msg => {
+    alert(msg);
+    loadRequests();
+  })
+  .catch(err => {
+    console.error("Error updating status:", err);
+  });
+}
+
+function logout() {
+  localStorage.removeItem("adminLoggedIn");
+  window.location.href = "admin-login.html";
+}
+
+// Load automatically when page opens
+loadRequests();
+
+</script>
+
+</body>
+</html>

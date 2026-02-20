@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student Leave Management</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="background">
+
+  <div class="card">
+    <h2>Student Leave Application</h2>
+
+    <input type="text" id="name" placeholder="Student Name" required>
+    <input type="text" id="regno" placeholder="Register Number" required>
+
+    <select id="category" required>
+      <option value="">Select Year</option>
+      <option value="1st Year">1st Year</option>
+      <option value="2nd Year">2nd Year</option>
+      <option value="3rd Year">3rd Year</option>
+      <option value="4th Year">4th Year</option>
+    </select>
+
+    <input type="date" id="date" required>
+    <textarea id="reason" placeholder="Reason" required></textarea>
+
+    <button onclick="applyLeave()">Apply Leave</button>
+
+    <a href="/admin.html" class="admin-link">Admin View</a>
+  </div>
+
+</div>
+
+<script>
+function applyLeave() {
+
+  fetch("/apply-leave", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      student_name: document.getElementById("name").value,
+      register_number: document.getElementById("regno").value,
+      category: document.getElementById("category").value,
+      leave_date: document.getElementById("date").value,
+      reason: document.getElementById("reason").value
+    })
+  })
+  .then(res => res.text())
+  .then(data => {
+    alert(data);
+    location.reload();
+  });
+}
+</script>
+
+</body>
+</html>
